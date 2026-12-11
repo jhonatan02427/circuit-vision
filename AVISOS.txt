@@ -1,0 +1,2 @@
+Lectura de texto: modelos PP-OCRv6 de PaddlePaddle, distribuidos con RapidOCR (licencia Apache-2.0).
+Motor: Pyodide (MPL-2.0), NumPy, SymPy, OpenCV, ONNX Runtime Web. Interfaz: React, KaTeX, PDF.js, Patrick Hand (OFL).

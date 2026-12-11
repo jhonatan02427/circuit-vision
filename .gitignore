@@ -1,0 +1,6 @@
+web/
+build/
+.gradle/
+app/src/main/assets/
+*.p12
+*.pem

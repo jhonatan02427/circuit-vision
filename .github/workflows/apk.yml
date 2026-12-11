@@ -1,6 +1,6 @@
 name: apk
-on: { push: { branches: [android] } }
-permissions: { contents: read }
+on: { push: { branches: [android], paths-ignore: ['firma-publica/**', '.github/workflows/publicar.yml'] } }
+permissions: { contents: write }
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -34,3 +34,10 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: capturas, path: capturas }
+      - name: Dejar el APK sin firmar y las capturas para firmarlo
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cp app/build/outputs/apk/release/app-release-unsigned.apk sin-firmar.apk
+          tar czf capturas.tgz capturas
+          gh release delete compilacion -y --cleanup-tag || true
+          gh release create compilacion --prerelease --target android --title "Compilación interna (no instalar)" --notes "Archivo sin firmar, no se puede instalar." sin-firmar.apk capturas.tgz

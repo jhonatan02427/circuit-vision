@@ -1,0 +1,17 @@
+name: publicar
+on: { push: { branches: [android], paths: ['firma-publica/**'] } }
+permissions: { contents: write }
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: gh release download compilacion -p sin-firmar.apk
+      - run: python3 tools/unir.py sin-firmar.apk firma-publica/apk.firma circuit-vision.apk
+      - run: $(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/apksigner verify --verbose --print-certs circuit-vision.apk
+      - run: sha256sum circuit-vision.apk && sha256sum -c firma-publica/sha256.txt
+      - run: |
+          gh release delete v1.0 -y --cleanup-tag || true
+          gh release create v1.0 --target android --latest --title "Circuit Vision ELT-247 para Android" --notes "Aplicación para Android 8 o superior. Funciona sin internet." circuit-vision.apk
+          gh release delete compilacion -y --cleanup-tag
